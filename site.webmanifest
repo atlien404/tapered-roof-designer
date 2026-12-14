@@ -1,0 +1,8 @@
+{
+  "name": "Taper Plan",
+  "short_name": "Taper Plan",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#e7e0d4",
+  "theme_color": "#241c16"
+}
