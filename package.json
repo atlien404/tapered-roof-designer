@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/**/*.test.js && node --import tsx --test app/src/calculators/*.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
   }
 }

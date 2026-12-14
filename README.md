@@ -125,13 +125,89 @@ All thicknesses are inches on a 4×4 panel. Edit [`js/panel-series.js`](js/panel
 npm test
 ```
 
-Node’s built-in test runner covers four-way distance, sumps, low-edge average thickness, the two-drain saddle, curb-cricket direction and height, panel-letter boundaries, flat-fill breakdown, waste rounding, R-value, rectangle union area, and the sample roof.
+Node’s built-in test runner covers four-way distance, sumps, low-edge average thickness, the two-drain saddle, curb-cricket direction and height, panel-letter boundaries, flat-fill breakdown, waste rounding, R-value, rectangle union area, and the sample roof. The same command also runs the phone-app tests for pitch, flat-roof quantities, steep-slope quantities, and pricing totals.
+
+## Phone app
+
+`app/` is **Taper Plan**, an Expo app for the same taper math on a phone, plus flat-roof and steep-slope quantities, your own prices, job photos, and a pitch finder. It is meant for the owner and a few testers. It is not an App Store or Google Play release.
+
+The taper layout still comes from [`js/engine.js`](js/engine.js) and [`js/panel-series.js`](js/panel-series.js). The phone app imports those files. It does not keep a second copy of the thickness math.
+
+### Testing and sharing
+
+After this is on `main`, and Pages is set to GitHub Actions, the phone app is at:
+
+<https://atlien404.github.io/tapered-roof-designer/app/>
+
+The planner at the site root is unchanged. Testers open that link. No account and no store install.
+
+**Add it to the home screen**
+
+- iPhone, Safari: Share, then **Add to Home Screen**.
+- Android, Chrome: browser menu, then **Install app** or **Add to Home screen**.
+
+The icon opens full screen. Jobs, photos, prices, and the pitch zero stay on that device. The page has to be HTTPS for the motion sensors, which GitHub Pages is. The first **Enable motion sensors** tap is what lets iPhone Safari show the motion prompt.
+
+**Expo Go, if you are changing the app**
+
+Install Expo Go, then from `app/`:
+
+```bash
+npx expo start --tunnel
+```
+
+Scan the QR code. The tunnel is the one to use when the phone is not on the same Wi-Fi as the computer. On the same network, `npx expo start` is enough.
+
+Neither path needs an Apple Developer account or a Google Play account.
+
+### Run it on a computer
+
+```bash
+cd app
+npm install
+npx expo start
+```
+
+`w` opens the web app. From `app/`, `npx tsc --noEmit` and `npx eslint .` are the checks. From the repo root, `npm test` runs the planner tests and the phone-app calculator tests.
+
+### Optional accounts
+
+With no keys, everything stays on the device. To sync jobs and pricing to a login:
+
+1. Create a Supabase project.
+2. In the SQL editor, run [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql). It creates `pricing` and `jobs`, turns on row level security, and lets each signed-in user read only their own rows.
+3. Under Authentication, enable the email provider.
+4. Copy the project URL and the anon public key.
+5. Put them in `app/.env` (see [`app/.env.example`](app/.env.example)):
+
+```
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+6. Restart Expo. Settings shows sign-in. Photos ride inside the job record, so keep the set small.
+
+The public Pages build does not include those keys, so the hosted app stays local-only. To sync from the hosted app, add the same names as repository Actions secrets and rerun **Deploy GitHub Pages**. Do not commit the keys.
+
+### What the calculators assume
+
+These are planning defaults. The screens label them as estimates and the rates are editable.
+
+**Taper.** Same rules as the web planner: four-way drain distance, sumps, low edges, saddles, crickets, 4 ft modules, waste applied once and rounded up, average R = average thickness × R per inch (default 5.7). Order quantities include waste. Labor and disposal use net squares.
+
+**Flat roof.** TPO, PVC, and EPDM default to a 10 ft × 100 ft roll (1,000 sq ft) and 15% waste, which stands in for laps and cuts. Mod-bit counts a base roll and a cap roll at 100 sq ft net coverage and 10% waste. Seam length is area ÷ (roll width − lap). Mechanically attached fasteners are spaced along that seam (default 12 in). That is not a wind-uplift pattern. Insulation defaults to 4×8 boards, 10% waste, and 8 fasteners per board. Bonding adhesive defaults to 50 sq ft per gallon. Insulation adhesive defaults to 100 sq ft per gallon per layer. EPDM seam tape is 100 ft rolls and primer is 300 seam-feet per gallon, both estimates. Edge metal is the perimeter in 10 ft sticks plus 10% waste. Ballast is 10 psf, rounded up to 0.1 ton. Walkway pads are a count you enter. If the taper plan is for the same roof, leave the flat insulation layers empty so the polyiso is not counted twice.
+
+**Steep slope.** Area is footprint × √(1 + (rise/12)²), or a measured area. Waste defaults are 10% simple, 15% typical, and 20% complex, and that waste also applies to starter, hip and ridge, drip edge, valley metal, and nails. Underlayment waste is separate (default 10%) because the roll overlap is not the shingle waste. Defaults: 3 bundles per square, starter 120 ft per bundle, hip and ridge 25 ft per bundle, synthetic underlayment 1,000 sq ft per roll, ice and water 200 sq ft per roll at 3 ft wide, drip edge and valley metal in 10 ft pieces, 2 lb of nails per square, 250 cap nails per square. Ice-and-water eave courses default to 0; valleys are included when you enter a length.
+
+**Pitch.** X/12 is rounded to the nearest 1/2, and a tie rounds half up (0.25 in/ft displays as 0.5/12). Degrees, percent slope, and inches per foot are also shown. The inches-per-foot figure is what gets compared with the taper slopes (1/8, 3/16, 1/4, 1/2). Readings under 2/12 are treated as low slope. Lay-on-deck uses the angle off a face-up level calibration. Sight mode uses the back camera’s angle above the horizon. Smoothing is a light average of the motion samples. Calibration is stored on the device.
+
+**Price.** You enter unit costs, labor per square, disposal per square, markup or margin, and tax. Markup adds a percent of cost. Margin treats the percent as a share of the selling price. Tax can apply to the whole price or to materials only. Zeros mean you have not entered a cost yet. **Load example costs** fills round sample numbers so you can see the total move. Replace them.
 
 ## GitHub Pages
 
-The site is the repository root: `index.html`, `css/`, and `js/`. Paths are relative, so it works as a project site (`https://<user>.github.io/<repo>/`) and from a local server.
+The planner is the repository root: `index.html`, `css/`, and `js/`. Paths are relative, so it works as a project site (`https://<user>.github.io/<repo>/`) and from a local server.
 
-Deployment is the GitHub Actions workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml). It publishes those files on every push to `main`.
+Deployment is the GitHub Actions workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml). It publishes those files on every push to `main`, and it also exports the phone app into `app/` on that same site. The root planner is still the files above. The phone app is only the `app/` subpath.
 
 **After this is merged, turn Pages on once:**
 
@@ -148,9 +224,11 @@ A branch deploy from `main` / root also works (`index.html` is at the root, and 
 index.html
 css/styles.css
 js/panel-series.js   # letter systems — edit this
-js/engine.js          # thickness, layout, takeoff
+js/engine.js          # thickness, layout, takeoff (also used by the phone app)
 js/app.js             # plan, storage, print, CSV
 js/sample.js
 js/format.js
 test/engine.test.js
+app/                  # Expo phone app
+supabase/migrations/  # optional account tables
 ```

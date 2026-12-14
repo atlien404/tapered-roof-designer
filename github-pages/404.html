@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Taper Plan</title>
+    <script>
+      (function () {
+        var prefix = '/tapered-roof-designer/app';
+        var path = location.pathname;
+        if (path === prefix || path.indexOf(prefix + '/') === 0) {
+          var rest = path.slice(prefix.length) || '/';
+          if (rest !== '/' && rest !== '/index.html') {
+            try {
+              sessionStorage.setItem('taper-plan-route', rest + location.search + location.hash);
+            } catch (error) {}
+          }
+          location.replace(prefix + '/');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <p>That page is not on this site. <a href="/tapered-roof-designer/">Back to the roof planner</a>.</p>
+  </body>
+</html>
