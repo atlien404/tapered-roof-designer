@@ -24,12 +24,42 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
+
+      - name: Install tests
+        run: npm ci
+
+      - name: Install app
+        working-directory: app
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Export phone app
+        working-directory: app
+        env:
+          CI: '1'
+          EXPO_BASE_URL: /tapered-roof-designer/app
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: npx expo export --platform web
+
       - name: Assemble site
         run: |
-          mkdir -p _site/css _site/js
+          mkdir -p _site/css _site/js _site/app
           cp index.html site.webmanifest .nojekyll _site/
           cp css/styles.css _site/css/
           cp js/*.js _site/js/
+          cp github-pages/404.html _site/404.html
+          cp -a app/dist/. _site/app/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
